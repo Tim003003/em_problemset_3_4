@@ -8,7 +8,7 @@ Access to paper: https://isps.yale.edu/resource/does-price-matter-in-charitable-
 The analysis uses the replication dataset by Karlan and List
 (2007), version V1, from the AEA Data and Code Repository: https://www.openicpsr.org/openicpsr/project/113224/version/V1/view
 
-Data used: AERtables1-5.dta, Access: https://www.openicpsr.org/openicpsr/project/113224/version/V1/view
+Data used: AERtables1-5.dta, Access: [https://www.openicpsr.org/openicpsr/project/113224/version/V1/view](https://www.openicpsr.org/openicpsr/project/113224/version/V1/view?path=/openicpsr/113224/fcr:versions/V1/AERtables1-5.dta&type=file)
 
 License: LICENSE.txt, The original license file is included in this repository. Access: [https://www.openicpsr.org/openicpsr/project/113224/version/V1/view](https://www.openicpsr.org/openicpsr/project/113224/version/V1/view?path=/openicpsr/113224/fcr:versions/V1/LICENSE.txt&type=file)
 

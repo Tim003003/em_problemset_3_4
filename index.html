@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does Price Matter in Charitable Giving? | FC Seetal</title>
+<meta name="description" content="Interactive replication of Karlan and List (2007): matching grants and charitable giving.">
+<script src="plotly.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    --ink: #1d2430;
+    --muted: #5b6573;
+    --line: #dfe3e8;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+    --accent: #2f5d8a;
+    --accent-soft: #e7eef6;
+    --control: #9aa3ad;
+    --ph-bg: #fff8e1;
+    --ph-line: #e0b84f;
+    --ph-ink: #7a5a00;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 Georgia, "Iowan Old Style", "Times New Roman", serif;
+  }
+  .sans, h1, h2, h3, nav, .btn, table, .kicker, .facts, footer, .note, .ph-label {
+    font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  /* header */
+  header { background: var(--ink); color: #fff; padding: 56px 0 44px; }
+  .kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; opacity: .75; margin: 0 0 14px; }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; margin: 0 0 14px; font-weight: 700; }
+  header .sub { font-size: 18px; opacity: .85; margin: 0; max-width: 680px; }
+  .team { margin-top: 26px; font-size: 13px; opacity: .7; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(247,246,242,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(4px); }
+  nav .wrap { display: flex; gap: 22px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; font-size: 14px; }
+  nav a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--accent); }
+
+  section { padding: 52px 0 8px; }
+  h2 { font-size: 26px; margin: 0 0 6px; line-height: 1.25; }
+  .secnum { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 6px; }
+
+  /* summary box */
+  .summary { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent);
+             border-radius: 10px; padding: 26px 28px; margin-top: 36px; box-shadow: 0 6px 24px rgba(29,36,48,.07); }
+  .summary h2 { font-size: 20px; }
+
+  /* facts strip */
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 24px 0 8px; }
+  .fact { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .fact b { display: block; font-size: 26px; color: var(--accent); line-height: 1.1; }
+  .fact span { font-size: 13px; color: var(--muted); }
+
+  /* placeholders */
+  .ph { background: var(--ph-bg); border: 2px dashed var(--ph-line); border-radius: 8px; padding: 14px 16px; margin: 12px 0; color: var(--ph-ink); }
+  .ph-label { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+              background: var(--ph-line); color: #fff; border-radius: 4px; padding: 2px 7px; margin-bottom: 6px; }
+  .ph p { margin: 4px 0 0; font-size: 15px; }
+  h2.ph-h, h3.ph-h { color: var(--ph-ink); border-bottom: 2px dashed var(--ph-line); display: inline-block; padding-bottom: 2px; }
+
+  /* cards + controls */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 18px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-bottom: 14px; }
+  .ctl-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .btn { border: 0; background: #fff; color: var(--ink); padding: 8px 13px; font-size: 14px; cursor: pointer; border-right: 1px solid var(--line); }
+  .btn:last-child { border-right: 0; }
+  .btn:hover { background: var(--accent-soft); }
+  .btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  select { font: 14px "Helvetica Neue", Arial, sans-serif; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  #chart { width: 100%; height: 400px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  /* table */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 13px; color: var(--muted); font-weight: 700; border-bottom: 2px solid var(--ink); }
+  td .se { display: block; color: var(--muted); font-size: 13px; }
+  td.val.sig { font-weight: 700; color: var(--accent); }
+  tfoot td { font-size: 13px; color: var(--muted); border-bottom: 0; }
+
+  /* questions */
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; margin: 16px 0; }
+  .q-level { font: 700 12px "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font: 600 14px "Helvetica Neue", Arial, sans-serif; color: var(--accent); }
+
+  footer { margin-top: 56px; padding: 32px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  footer a { color: var(--accent); }
+  @media (max-width: 600px) { body { font-size: 16px; } .summary { padding: 20px; } #chart { height: 340px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="kicker">Replication of Karlan and List (2007), American Economic Review</p>
+    <!-- PLATZHALTER: Titel der Website. Ein verständlicher Titel für ein allgemeines Publikum. -->
+    <h1>[Platzhalter: Titel der Website]</h1>
+    <!-- PLATZHALTER: Untertitel in einem Satz -->
+    <p class="sub">[Platzhalter: Untertitel in einem Satz, z.B. worum es geht]</p>
+    <p class="team">By team FC Seetal</p>
+  </div>
+</header>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a href="#summary">Summary</a>
+    <a href="#experiment">The experiment</a>
+    <a href="#chart-section">Who gave?</a>
+    <a href="#table-section">Regression results</a>
+    <a href="#questions">Exam questions</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ================================================================ SUMMARY BOX -->
+  <div class="summary" id="summary">
+    <h2 class="ph-h">[Platzhalter: Überschrift der Zusammenfassung]</h2>
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Zusammenfassung</span>
+      <p>Hier kommt die Zusammenfassungsbox in einfacher Sprache (ohne Fachbegriffe), ca. 4 bis 6 Sätze:</p>
+      <p>1. Forschungsfrage: Worum geht es im Paper?<br>
+         2. Daten und Methode: Was haben die Autoren gemacht?<br>
+         3. Wichtigste Erkenntnisse: Was kam heraus?</p>
+    </div>
+  </div>
+
+  <!-- ================================================================ 1 EXPERIMENT -->
+  <section id="experiment">
+    <span class="secnum">Section 1</span>
+    <h2 class="ph-h">[Platzhalter: Überschrift Abschnitt 1, z.B. zum Experiment]</h2>
+    <div class="facts" id="facts"></div>
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Text</span>
+      <p>Beschreibung des Experiments für Laien: Wer wurde angeschrieben, welche Briefe gab es (Standardbrief, Match 1:1, 2:1, 3:1), was bedeutet ein „Match“?</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ 2 CHART -->
+  <section id="chart-section">
+    <span class="secnum">Section 2</span>
+    <h2 class="ph-h">[Platzhalter: Überschrift Abschnitt 2, z.B. zur Grafik]</h2>
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Einleitung zur Grafik</span>
+      <p>Ein bis zwei Sätze: Was zeigt die Grafik, und wie benutzt man die Knöpfe?</p>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <div class="ctl-label">Show</div>
+          <div class="seg" role="group" aria-label="Outcome">
+            <button class="btn" data-metric="rate" aria-pressed="true">Share who donated</button>
+            <button class="btn" data-metric="dollars" aria-pressed="false">Dollars per letter</button>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-label">Group of donors</div>
+          <select id="chart-sample" aria-label="Group of donors"></select>
+        </div>
+      </div>
+      <div id="chart" role="img" aria-label="Bar chart of donation outcomes by type of letter"></div>
+      <p class="note" id="chart-note"></p>
+    </div>
+
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Interpretation</span>
+      <p>Was sieht man in der Grafik? Was ändert sich, wenn man zwischen den Gruppen umschaltet (z.B. red und blue states)?</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ 3 TABLE -->
+  <section id="table-section">
+    <span class="secnum">Section 3</span>
+    <h2 class="ph-h">[Platzhalter: Überschrift Abschnitt 3, z.B. zur Tabelle]</h2>
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Einleitung zur Tabelle</span>
+      <p>Kurz erklären, was die Tabelle zeigt (Replikation von Table 3) und was die Umschalter bewirken (Methode, Kontrollvariablen, Gruppe).</p>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <div class="ctl-label">Method</div>
+          <div class="seg" role="group" aria-label="Method">
+            <button class="btn" data-est="probit" aria-pressed="true">Probit (as in the paper)</button>
+            <button class="btn" data-est="lpm" aria-pressed="false">Linear probability model</button>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-label">Control variables</div>
+          <div class="seg" role="group" aria-label="Control variables">
+            <button class="btn" data-ctrl="nocontrols" aria-pressed="true">Without</button>
+            <button class="btn" data-ctrl="controls" aria-pressed="false">With</button>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-label">Group of donors</div>
+          <select id="table-sample" aria-label="Group of donors for the table"></select>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="reg-table">
+          <thead>
+            <tr><th>Effect on the chance of donating (percentage points)</th><th>Model 1<br>any match</th><th>Model 2<br>match details</th></tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot><tr><td colspan="3" id="table-note"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="ph">
+      <span class="ph-label">Platzhalter: Interpretation</span>
+      <p>Was bedeuten die Zahlen? Bleibt das Ergebnis gleich, wenn man die Methode oder die Kontrollvariablen ändert?</p>
+    </div>
+  </section>
+
+  <!-- ================================================================ 4 QUESTIONS -->
+  <section id="questions">
+    <span class="secnum">Section 4</span>
+    <h2 class="ph-h">[Platzhalter: Überschrift Abschnitt 4, z.B. Test your understanding]</h2>
+
+    <div class="q">
+      <div class="q-level">Question 1 · warm-up</div>
+      <div class="ph"><span class="ph-label">Platzhalter: Frage 1 (einfach)</span><p>Einstiegsfrage, z.B. zur Interpretation eines Koeffizienten.</p></div>
+      <details><summary>Show answer</summary>
+        <div class="ph"><span class="ph-label">Platzhalter: Antwort 1</span><p>Antwort zu Frage 1.</p></div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="q-level">Question 2 · intermediate</div>
+      <div class="ph"><span class="ph-label">Platzhalter: Frage 2 (mittel)</span><p>Frage, die eine Annahme oder Methode aus dem Kurs anwendet.</p></div>
+      <details><summary>Show answer</summary>
+        <div class="ph"><span class="ph-label">Platzhalter: Antwort 2</span><p>Antwort zu Frage 2.</p></div>
+      </details>
+    </div>
+
+    <div class="q">
+      <div class="q-level">Question 3 · advanced</div>
+      <div class="ph"><span class="ph-label">Platzhalter: Frage 3 (schwer)</span><p>Frage, die eine zentrale Annahme oder Schlussfolgerung des Papers kritisch hinterfragt.</p></div>
+      <details><summary>Show answer</summary>
+        <div class="ph"><span class="ph-label">Platzhalter: Antwort 3</span><p>Antwort zu Frage 3.</p></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Source.</strong> Karlan, D., &amp; List, J. A. (2007). Does price matter in charitable giving? Evidence from a large-scale natural field experiment. <em>American Economic Review, 97</em>(5), 1774–1793.
+      <a href="https://doi.org/10.1257/aer.97.5.1774">doi.org/10.1257/aer.97.5.1774</a></p>
+    <p><strong>Data.</strong> Authors' replication data, openICPSR project 113224. All numbers on this page are our own calculations from these data.
+      Code: <a href="https://github.com/Tim003003/em_problemset_3_4">github.com/Tim003003/em_problemset_3_4</a></p>
+    <p>Team FC Seetal · Empirical Methods, University of Zurich, HS 2026</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  if (typeof DATA === "undefined") {
+    document.getElementById("chart").textContent = "Data file (data.js) could not be loaded.";
+    return;
+  }
+  var fmtInt = function (x) { return x.toLocaleString("en-US"); };
+
+  /* ---------------- facts strip (computed from the data) */
+  var all = DATA.arms.all;
+  var nTotal = all.reduce(function (s, a) { return s + a.n; }, 0);
+  var nDonors = all.reduce(function (s, a) { return s + a.donors; }, 0);
+  var nControl = all[0].n;
+  var facts = [
+    [fmtInt(nTotal), "prior donors received a letter"],
+    [Math.round(100 * (nTotal - nControl) / nTotal) + "%", "of them were offered a match"],
+    ["3", "match ratios: 1:1, 2:1 and 3:1"],
+    [fmtInt(nDonors), "people donated within a month"]
+  ];
+  document.getElementById("facts").innerHTML = facts.map(function (f) {
+    return '<div class="fact"><b>' + f[0] + '</b><span>' + f[1] + '</span></div>';
+  }).join("");
+
+  /* ---------------- sample selectors */
+  ["chart-sample", "table-sample"].forEach(function (id) {
+    var sel = document.getElementById(id);
+    Object.keys(DATA.samples).forEach(function (k) {
+      var o = document.createElement("option"); o.value = k; o.textContent = DATA.samples[k]; sel.appendChild(o);
+    });
+  });
+
+  /* ---------------- chart */
+  var state = { metric: "rate", sample: "all", est: "probit", ctrl: "nocontrols", tsample: "all" };
+  var colors = ["#9aa3ad", "#7fa6cc", "#4f81b1", "#2f5d8a"];
+
+  function drawChart() {
+    var arms = DATA.arms[state.sample];
+    var isRate = state.metric === "rate";
+    var y = arms.map(function (a) { return isRate ? 100 * a.rate : a.dollars; });
+    var se = arms.map(function (a) { return isRate ? 100 * a.rate_se : a.dollars_se; });
+    var labels = ["Standard letter", "Match 1:1", "Match 2:1", "Match 3:1"];
+    var hover = arms.map(function (a, i) {
+      return "<b>" + labels[i] + "</b><br>" +
+        (isRate ? "Share who donated: " + y[i].toFixed(2) + "%" : "Dollars per letter: $" + y[i].toFixed(2)) +
+        "<br>95% CI: " + (y[i] - 1.96 * se[i]).toFixed(2) + " to " + (y[i] + 1.96 * se[i]).toFixed(2) +
+        "<br>Letters: " + fmtInt(a.n) + "<br>Donors: " + fmtInt(a.donors) + "<extra></extra>";
+    });
+    var trace = {
+      type: "bar", x: labels.map(function (l, i) { return l + "<br><b>" + (isRate ? y[i].toFixed(2) + "%" : "$" + y[i].toFixed(2)) + "</b>"; }), y: y,
+      marker: { color: colors },
+      error_y: { type: "data", array: se.map(function (s) { return 1.96 * s; }), color: "#1d2430", thickness: 1.4, width: 6 },
+      hovertemplate: hover
+    };
+    var ymax = Math.max.apply(null, y.map(function (v, i) { return v + 1.96 * se[i]; })) * 1.18;
+    var layout = {
+      margin: { l: 56, r: 16, t: 20, b: 64 },
+      font: { family: "Helvetica Neue, Arial, sans-serif", size: 13, color: "#1d2430" },
+      yaxis: { title: { text: isRate ? "Share who donated (%)" : "Dollars given per letter ($)" },
+               range: [0, ymax], gridcolor: "#e9ecef", zeroline: false },
+      xaxis: { fixedrange: true }, plot_bgcolor: "#fff", paper_bgcolor: "#fff", showlegend: false
+    };
+    Plotly.react("chart", [trace], layout, { displayModeBar: false, responsive: true });
+    document.getElementById("chart-note").textContent =
+      "Group: " + DATA.samples[state.sample] + ". Bars show averages, lines show 95% confidence intervals. " +
+      (isRate ? "" : "Dollars per letter exclude the matched amount. ") +
+      "Source: own calculations from Karlan and List (2007) replication data.";
+  }
+
+  /* ---------------- table */
+  var rowLabels = {
+    treatment: "Match letter (vs. standard letter)",
+    ratio2: "Extra effect of 2:1 (vs. 1:1)",
+    ratio3: "Extra effect of 3:1 (vs. 1:1)",
+    size25: "Maximum $25,000 (vs. not stated)",
+    size50: "Maximum $50,000 (vs. not stated)",
+    size100: "Maximum $100,000 (vs. not stated)",
+    askd2: "Medium example amount (vs. low)",
+    askd3: "High example amount (vs. low)"
+  };
+  function stars(p) { return p < 0.01 ? "***" : p < 0.05 ? "**" : p < 0.1 ? "*" : ""; }
+  function find(list, term) { for (var i = 0; i < list.length; i++) if (list[i].term === term) return list[i]; return null; }
+  function cell(c) {
+    if (!c) return "<td></td>";
+    return '<td class="val' + (c.p < 0.05 ? ' sig' : '') + '">' + (100 * c.est).toFixed(2) + stars(c.p) +
+           '<span class="se">(' + (100 * c.se).toFixed(2) + ')</span></td>';
+  }
+  function drawTable() {
+    var res = DATA.table[state.tsample][state.est + "_" + state.ctrl];
+    var c1 = res.col1.coef, c2 = res.col2.coef;
+    var html = Object.keys(rowLabels).map(function (k) {
+      var a = find(c1, k), b = find(c2, k);
+      return '<tr><td>' + rowLabels[k] + '</td>' + cell(a) + cell(b) + '</tr>';
+    }).join("");
+    html += '<tr><td>Number of people</td><td>' + fmtInt(res.col1.n) + '</td><td>' + fmtInt(res.col2.n) + '</td></tr>';
+    document.querySelector("#reg-table tbody").innerHTML = html;
+    document.getElementById("table-note").innerHTML =
+      "Numbers are changes in the chance of donating, in percentage points; standard errors in parentheses. " +
+      "*** p &lt; 0.01, ** p &lt; 0.05, * p &lt; 0.1. " +
+      (state.est === "probit" ? "Probit: marginal effects at the means, as in Table 3 of the paper. "
+                              : "Linear probability model: OLS with heteroskedasticity robust (HC1) standard errors. ") +
+      (state.ctrl === "controls" ? "Controls: prior giving history, gender, couple and red state (controls that do not vary within the chosen group are dropped); people with missing values are left out. " : "") +
+      "Group: " + DATA.samples[state.tsample] + ".";
+  }
+
+  /* ---------------- wiring */
+  function bindSeg(attr, key, redraw) {
+    var btns = document.querySelectorAll("[data-" + attr + "]");
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        state[key] = b.getAttribute("data-" + attr);
+        redraw();
+      });
+    });
+  }
+  bindSeg("metric", "metric", drawChart);
+  bindSeg("est", "est", drawTable);
+  bindSeg("ctrl", "ctrl", drawTable);
+  document.getElementById("chart-sample").addEventListener("change", function (e) { state.sample = e.target.value; drawChart(); });
+  document.getElementById("table-sample").addEventListener("change", function (e) { state.tsample = e.target.value; drawTable(); });
+
+  drawChart();
+  drawTable();
+})();
+</script>
+</body>
+</html>

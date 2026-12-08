@@ -2,7 +2,7 @@
 # Run from this folder: Rscript build_data.R   (expects AERtables1-5.dta in data/)
 suppressMessages({library(haven); library(sandwich); library(jsonlite)})
 
-raw <- zap_labels(read_dta("data/AERtables1-5.dta"))
+raw <- zap_labels(read_dta("AERtables1-5.dta"))
 d <- as.data.frame(raw[!is.na(raw$treatment), ])            # drop 47 empty rows
 
 samples <- list(
